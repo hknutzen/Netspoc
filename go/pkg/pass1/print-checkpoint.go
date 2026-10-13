@@ -96,7 +96,6 @@ type chkpTCPUDP struct {
 	chkpObject
 	Port       string `json:"port"`
 	SourcePort string `json:"source-port,omitempty"`
-	Protocol   string `json:"protocol,omitempty"`
 }
 
 type chkpICMP struct {
@@ -168,9 +167,8 @@ func (c *spoc) collectCheckpointACLs(vrfMembers []*router, config *chkpConfig) {
 	config.TargetPolicy = make(map[string]*chkpPolicy)
 	for _, r := range vrfMembers {
 		config.TargetPolicy[r.vrf] = &chkpPolicy{
-			Name:    r.vrf,
-			Layer:   "Network",
-			Comment: "",
+			Name:  r.vrf,
+			Layer: "Network",
 		}
 		var targetRules []*chkpRule
 		rules := make(map[string]*chkpRule)
@@ -347,13 +345,13 @@ func (c *spoc) collectCheckpointACLs(vrfMembers []*router, config *chkpConfig) {
 			rule := rules[k]
 			// Check for possible group creation, if at least 100 elements present.
 			checkGroup := func(l *[]chkpName, name string) {
+				slices.Sort(*l)
+				*l = slices.Compact(*l)
 				if len(*l) >= 100 {
 					//To avoid same Groupname for source and destination of same rule
 					groupName := name + rule.Name
 					ruleGroup := &chkpGroup{
-						chkpObject: chkpObject{
-							Name: groupName,
-						},
+						Name:    groupName,
 						Members: make([]chkpName, len(*l)),
 					}
 					for i, m := range *l {
@@ -364,13 +362,9 @@ func (c *spoc) collectCheckpointACLs(vrfMembers []*router, config *chkpConfig) {
 				}
 			}
 
-			slices.Sort(rule.Source)
-			rule.Source = slices.Compact(rule.Source)
 			checkGroup(&rule.Source, "SrcGrp_")
-
-			slices.Sort(rule.Destination)
-			rule.Destination = slices.Compact(rule.Destination)
 			checkGroup(&rule.Destination, "DstGrp_")
+
 			targetRules = append(targetRules, rules[k])
 		}
 		targetRules = append(targetRules, &chkpRule{
