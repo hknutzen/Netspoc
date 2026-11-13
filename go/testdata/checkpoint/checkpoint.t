@@ -212,6 +212,7 @@ service:test = {
  "UDP": null,
  "ICMP": null,
  "ICMP6": null,
+ "SvOther": null,
  "GatewayRoutes": {
   "v1": [
    {
@@ -318,6 +319,7 @@ service:s2 = {
  "UDP":null,
  "ICMP": null,
  "ICMP6": null,
+ "SvOther": null,
  "GatewayRoutes": {
     "v1": [
       {
@@ -496,6 +498,7 @@ service:test = {
  ],
  "ICMP": null,
  "ICMP6": null,
+ "SvOther": null,
  "GatewayRoutes": {
   "v1": [
    {
@@ -600,6 +603,7 @@ service:test2 = {
  "UDP": null,
  "ICMP": null,
  "ICMP6": null,
+ "SvOther": null,
  "GatewayRoutes": {
   "v1": [
    {
@@ -768,6 +772,7 @@ service:test = {
   }
  ],
  "ICMP6": null,
+ "SvOther": null,
  "GatewayRoutes": {
   "v1": [
    {
@@ -841,6 +846,7 @@ service:test = {
  "UDP": null,
  "ICMP": null,
  "ICMP6": null,
+ "SvOther": null,
  "GatewayRoutes": {
   "v1": [
    {
@@ -938,6 +944,7 @@ service:test = {
  "UDP": null,
  "ICMP": null,
  "ICMP6": null,
+ "SvOther": null,
  "GatewayRoutes": {
   "v1": [
    {
@@ -1055,6 +1062,7 @@ service:test = {
  "UDP": null,
  "ICMP": null,
  "ICMP6": null,
+ "SvOther": null,
  "GatewayRoutes": {
   "v1": null
  }
@@ -1179,6 +1187,7 @@ service:b = {
  "UDP": null,
  "ICMP": null,
  "ICMP6": null,
+ "SvOther": null,
  "GatewayRoutes": {
   "v1": null
  }
@@ -1301,6 +1310,7 @@ service:test = {
  "UDP": null,
  "ICMP": null,
  "ICMP6": null,
+ "SvOther": null,
  "GatewayRoutes": {
   "v1": [
    {
@@ -1318,6 +1328,72 @@ service:test = {
 }
 =END=
 
+
+############################################################
+=TITLE=Proto 50
+=INPUT=
+[[topology]]
+service:test = {
+ user = network:n1;
+ permit src = user; dst = network:n3; prt = proto 50;
+}
+=OUTPUT=
+--r1
+{
+ "TargetPolicy": {
+  "v1": {
+   "Name": "v1",
+   "Layer": "Network"
+  }
+ },
+ "TargetRules": {
+  "v1": [
+   {
+    "name": "test",
+    "action": "Accept",
+    "source": [
+     "network_n1"
+    ],
+    "destination": [
+     "network_n3"
+    ],
+    "service": [
+     "proto_50"
+    ],
+    "install-on": [
+     "Policy Targets"
+    ]
+   },
+    [[cleanup]]
+  ]
+ },
+ "Networks": [
+  {"name":"network_n1","subnet4":"10.1.1.0","mask-length4":24},
+  {"name":"network_n3","subnet4":"10.1.3.0","mask-length4":24}
+ ],
+ "Hosts": null,
+ "Groups": null,
+ "TCP": null,
+ "UDP": null,
+ "ICMP": null,
+ "ICMP6": null,
+ "SvOther": [{"name": "proto_50","ip-protocol": 50}],
+ "GatewayRoutes": {
+  "v1": [
+   {
+    "address": "10.1.3.0",
+    "mask-length": 24,
+    "type": "gateway",
+    "next-hop": [
+     {
+      "gateway": "10.1.2.4"
+     }
+    ]
+   }
+  ]
+ }
+}
+=END=
 ############################################################
 =TITLE=Don't print route if routing = manual
 =INPUT=
@@ -1395,6 +1471,7 @@ service:test = {
  "UDP": null,
  "ICMP": null,
  "ICMP6": null,
+ "SvOther": null,
  "GatewayRoutes": {
   "v1": null
  }
@@ -1507,6 +1584,7 @@ service:test = {
  "UDP": null,
  "ICMP": null,
  "ICMP6": null,
+ "SvOther": null,
  "GatewayRoutes": {
   "v1": null
  }

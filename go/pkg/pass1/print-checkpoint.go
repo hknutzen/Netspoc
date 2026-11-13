@@ -12,16 +12,16 @@ import (
 )
 
 type chkpConfig struct {
-	TargetPolicy map[string]*chkpPolicy
-	TargetRules  map[string][]*chkpRule
-	Networks     []*chkpNetwork
-	Hosts        []*chkpHost
-	Groups       []*chkpGroup
-	TCP          []*chkpTCPUDP
-	UDP          []*chkpTCPUDP
-	ICMP         []*chkpICMP
-	ICMP6        []*chkpICMP
-	//SvOther       []*chkpSvOther
+	TargetPolicy  map[string]*chkpPolicy
+	TargetRules   map[string][]*chkpRule
+	Networks      []*chkpNetwork
+	Hosts         []*chkpHost
+	Groups        []*chkpGroup
+	TCP           []*chkpTCPUDP
+	UDP           []*chkpTCPUDP
+	ICMP          []*chkpICMP
+	ICMP6         []*chkpICMP
+	SvOther       []*chkpSvOther
 	GatewayRoutes map[string][]*chkpRoute
 }
 
@@ -164,6 +164,7 @@ func (c *spoc) collectCheckpointACLs(vrfMembers []*router, config *chkpConfig) {
 	networks := make(map[string]*chkpNetwork)
 	tcpudp := make(map[string]*chkpTCPUDP)
 	icmp := make(map[*proto]*chkpICMP)
+	svOther := make(map[string]*chkpSvOther)
 	config.TargetRules = make(map[string][]*chkpRule)
 	config.TargetPolicy = make(map[string]*chkpPolicy)
 	for _, r := range vrfMembers {
@@ -328,7 +329,7 @@ func (c *spoc) collectCheckpointACLs(vrfMembers []*router, config *chkpConfig) {
 							}
 						}
 						icmp[prt] = rulePrt
-					} else {
+					} else if prt.proto == "tcp" || prt.proto == "udp" {
 						portRange := func(ports [2]int) string {
 							result := strconv.Itoa(ports[0])
 							if ports[0] != ports[1] {
@@ -349,6 +350,11 @@ func (c *spoc) collectCheckpointACLs(vrfMembers []*router, config *chkpConfig) {
 							rulePrt.proto = prt.proto
 							tcpudp[prtName] = rulePrt
 						}
+					} else {
+						rulePrt := &chkpSvOther{}
+						rulePrt.Name = prtName
+						rulePrt.IpProtocol, _ = strconv.Atoi(prt.proto)
+						svOther[prtName] = rulePrt
 					}
 				ADDPRT:
 					rules[name].Service = append(rules[name].Service, chkpName(prtName))
@@ -417,6 +423,9 @@ func (c *spoc) collectCheckpointACLs(vrfMembers []*router, config *chkpConfig) {
 		} else {
 			config.ICMP6 = append(config.ICMP6, icmp[k])
 		}
+	}
+	for _, k := range slices.Sorted(maps.Keys(svOther)) {
+		config.SvOther = append(config.SvOther, svOther[k])
 	}
 }
 
