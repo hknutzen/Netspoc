@@ -96,6 +96,7 @@ type chkpTCPUDP struct {
 	chkpObject
 	Port       string `json:"port"`
 	SourcePort string `json:"source-port,omitempty"`
+	proto      string
 }
 
 type chkpICMP struct {
@@ -161,7 +162,7 @@ func collectCheckpointRoutes(vrfMembers []*router, config *chkpConfig) {
 func (c *spoc) collectCheckpointACLs(vrfMembers []*router, config *chkpConfig) {
 	hosts := make(map[string]*chkpHost)
 	networks := make(map[string]*chkpNetwork)
-	tcpudp := make(map[*proto]*chkpTCPUDP)
+	tcpudp := make(map[string]*chkpTCPUDP)
 	icmp := make(map[*proto]*chkpICMP)
 	config.TargetRules = make(map[string][]*chkpRule)
 	config.TargetPolicy = make(map[string]*chkpPolicy)
@@ -306,6 +307,7 @@ func (c *spoc) collectCheckpointACLs(vrfMembers []*router, config *chkpConfig) {
 					prtName := strings.ReplaceAll(prt.name, " ", "_")
 					if strings.HasPrefix(prt.proto, "icmp") {
 						rulePrt := &chkpICMP{}
+						prtName = strings.ReplaceAll(prtName, "/", "_")
 						rulePrt.Name = prtName
 						rulePrt.IcmpType = &prt.icmpType
 						rulePrt.proto = prt.proto
@@ -326,14 +328,27 @@ func (c *spoc) collectCheckpointACLs(vrfMembers []*router, config *chkpConfig) {
 							}
 						}
 						icmp[prt] = rulePrt
-					} else if _, found := tcpudp[prt]; !found {
-						rulePrt := &chkpTCPUDP{}
-						rulePrt.Name = prtName
-						rulePrt.Port = strconv.Itoa(prt.ports[0])
-						if prt.ports[0] != prt.ports[1] {
-							rulePrt.Port += "-" + strconv.Itoa(prt.ports[1])
+					} else {
+						portRange := func(ports [2]int) string {
+							result := strconv.Itoa(ports[0])
+							if ports[0] != ports[1] {
+								result += "-" + strconv.Itoa(ports[1])
+							}
+							return result
 						}
-						tcpudp[prt] = rulePrt
+						var sourcePort string
+						if srcRange := rule.modifiers.srcRange; srcRange != nil {
+							sourcePort = portRange(srcRange.ports)
+							prtName = prt.proto + "_" + sourcePort + "." + portRange(prt.ports)
+						}
+						if _, found := tcpudp[prtName]; !found {
+							rulePrt := &chkpTCPUDP{}
+							rulePrt.Name = prtName
+							rulePrt.Port = portRange(prt.ports)
+							rulePrt.SourcePort = sourcePort
+							rulePrt.proto = prt.proto
+							tcpudp[prtName] = rulePrt
+						}
 					}
 				ADDPRT:
 					rules[name].Service = append(rules[name].Service, chkpName(prtName))
@@ -383,13 +398,8 @@ func (c *spoc) collectCheckpointACLs(vrfMembers []*router, config *chkpConfig) {
 	for _, k := range slices.Sorted(maps.Keys(networks)) {
 		config.Networks = append(config.Networks, networks[k])
 	}
-	for _, k := range slices.SortedFunc(maps.Keys(tcpudp), func(a, b *proto) int {
-		if cm := cmp.Compare(a.ports[1], b.ports[1]); cm != 0 {
-			return cm
-		}
-		return cmp.Compare(a.ports[0], b.ports[0])
-	}) {
-		switch k.proto {
+	for _, k := range slices.Sorted(maps.Keys(tcpudp)) {
+		switch tcpudp[k].proto {
 		case "tcp":
 			config.TCP = append(config.TCP, tcpudp[k])
 		case "udp":

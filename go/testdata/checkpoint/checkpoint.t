@@ -664,8 +664,8 @@ service:test = {
    "service": [
     "source-quench",
     "redirect",
-    "icmp_6/0",
-    "icmp_6/10",
+    "icmp_6_0",
+    "icmp_6_10",
     "echo-request",
     "icmp_9",
     "param-prblm",
@@ -706,7 +706,7 @@ service:test = {
     "network_n1"
    ],
    "service": [
-    "icmp_3/13"
+    "icmp_3_13"
    ],
    "install-on": [
     "Policy Targets"
@@ -748,17 +748,17 @@ service:test = {
  "UDP": null,
  "ICMP": [
   {
-   "name": "icmp_3/13",
+   "name": "icmp_3_13",
    "icmp-type": 3,
    "icmp-code": 13
   },
   {
-   "name": "icmp_6/0",
+   "name": "icmp_6_0",
    "icmp-type": 6,
    "icmp-code": 0
   },
   {
-   "name": "icmp_6/10",
+   "name": "icmp_6_10",
    "icmp-type": 6,
    "icmp-code": 10
   },
@@ -1181,6 +1181,139 @@ service:b = {
  "ICMP6": null,
  "GatewayRoutes": {
   "v1": null
+ }
+}
+=END=
+
+############################################################
+=TITLE=Source Ports
+=INPUT=
+[[topology]]
+protocol:ssh = tcp 33:22;
+protocol:ssh2 = tcp 22-33:22;
+service:test_srcport = {
+ user = network:n1;
+ permit src = user; dst = host:h3; prt = protocol:ssh;
+}
+service:test_srcport-range = {
+ user = network:n1;
+ permit src = user; dst = network:n2; prt = protocol:ssh2;
+}
+service:test = {
+ user = host:h1;
+ permit src = user; dst = host:h3; prt = tcp 22;
+}
+=OUTPUT=
+--r1
+{
+ "TargetPolicy": {
+  "v1": {
+   "Name": "v1",
+   "Layer": "Network"
+  }
+ },
+ "TargetRules": {
+  "v1": [
+   {
+    "name": "test",
+    "action": "Accept",
+    "source": [
+     "host_h1"
+    ],
+    "destination": [
+     "host_h3"
+    ],
+    "service": [
+     "tcp_22"
+    ],
+    "install-on": [
+     "Policy Targets"
+    ]
+   },
+   {
+    "name": "test_srcport",
+    "action": "Accept",
+    "source": [
+     "network_n1"
+    ],
+    "destination": [
+     "host_h3"
+    ],
+    "service": [
+     "tcp_33.22"
+    ],
+    "install-on": [
+     "Policy Targets"
+    ]
+   },
+   {
+    "name": "test_srcport-range",
+    "action": "Accept",
+    "source": [
+     "network_n1"
+    ],
+    "destination": [
+     "network_n2"
+    ],
+    "service": [
+     "tcp_22-33.22"
+    ],
+    "install-on": [
+     "Policy Targets"
+    ]
+   },
+    [[cleanup]]
+  ]
+ },
+ "Networks": [
+  {
+   "name": "network_n1",
+   "subnet4": "10.1.1.0",
+   "mask-length4": 24
+  },
+  {
+   "name": "network_n2",
+   "subnet4": "10.1.2.0",
+   "mask-length4": 24
+  }
+ ],
+ "Hosts": [
+  {"name": "host_h1", "ipv4-address": "10.1.1.10"},
+  {"name": "host_h3", "ipv4-address": "10.1.3.10"}
+ ],
+ "Groups": null,
+ "TCP": [
+  {
+   "name": "tcp_22",
+   "port": "22"
+  },
+  {
+   "name": "tcp_22-33.22",
+   "port": "22",
+   "source-port": "22-33"
+  },
+  {
+   "name": "tcp_33.22",
+   "port": "22",
+   "source-port": "33"
+  }
+ ],
+ "UDP": null,
+ "ICMP": null,
+ "ICMP6": null,
+ "GatewayRoutes": {
+  "v1": [
+   {
+    "address": "10.1.3.0",
+    "mask-length": 24,
+    "type": "gateway",
+    "next-hop": [
+     {
+      "gateway": "10.1.2.4"
+     }
+    ]
+   }
+  ]
  }
 }
 =END=
