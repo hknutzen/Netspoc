@@ -225,7 +225,7 @@ service:test = {
       "mobile-prefix-solicitation",
       "mobile-prefix-advertisement",
       "icmpv6_160",
-      "icmpv6_161/2"
+      "icmpv6_161_2"
     ],
     "install-on": [
       "Policy Targets"
@@ -336,7 +336,7 @@ service:test = {
    "icmp-type": 160
    },
    {
-   "name": "icmpv6_161/2",
+   "name": "icmpv6_161_2",
    "icmp-type": 161,
    "icmp-code": 2
    }
