@@ -134,6 +134,7 @@ service:test = {
  ],
  "ICMP": null,
  "ICMP6": null,
+ "SvOther": null,
  "GatewayRoutes": {
   "v1": [
    {
@@ -341,6 +342,7 @@ service:test = {
    "icmp-code": 2
    }
  ],
+ "SvOther": null,
  "GatewayRoutes": {
   "v1": [
    {
