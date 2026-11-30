@@ -295,6 +295,10 @@ func runTest(t *testing.T, tc test, d descr) {
 		stderr = re.ReplaceAllString(stderr, "")
 		// Normalize non-deterministic error messages of encoding/json/v2.
 		stderr = strings.Replace(stderr, "json: unable to ", "json: cannot ", 1)
+		// Normalize different behavior of coreutils cp on different versions of Linux.
+		// cannot overwrite directory 'out/POLICY' with non-directory 'POLICY'
+		stderr = strings.Replace(stderr, "with non-directory 'POLICY'", "with non-directory", 1)
+		stderr = strings.Replace(stderr, "with non-directory 'raw/r1'", "with non-directory", 1)
 		countEq(t, d.Error, stderr)
 	}
 	if d.Output != "" {
