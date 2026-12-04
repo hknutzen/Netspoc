@@ -1252,6 +1252,7 @@ network:customers2 = {
  host:id:@domain.y = {
   range = 10.99.2.64 - 10.99.2.127;
   vpn_attributes = { vpn-idle-timeout = 40;
+                     dhcp-server = subnet-selection 10.1.1.10 10.1.1.11;
                         trust-point = ASDM_TrustPoint3;
                         group-lock; }
  }
@@ -1337,12 +1338,12 @@ tunnel-group-map default-group VPN-single
 ! vpn-filter-@domain.y
 access-list vpn-filter-@domain.y extended permit ip 10.99.2.64 255.255.255.192 any4
 access-list vpn-filter-@domain.y extended deny ip any4 any4
-ip local pool pool-@domain.y 10.99.2.64-10.99.2.127 mask 255.255.255.192
 crypto ca certificate map ca-map-@domain.y 10
  subject-name attr ea co @domain.y
 tunnel-group VPN-tunnel-@domain.y type remote-access
 tunnel-group VPN-tunnel-@domain.y general-attributes
  default-group-policy VPN-group-@domain.y
+ dhcp-server subnet-selection 10.1.1.10 10.1.1.11
 tunnel-group VPN-tunnel-@domain.y ipsec-attributes
  ikev1 trust-point ASDM_TrustPoint3
  ikev1 user-authentication none
@@ -1351,7 +1352,7 @@ tunnel-group VPN-tunnel-@domain.y webvpn-attributes
 tunnel-group-map ca-map-@domain.y 10 VPN-tunnel-@domain.y
 group-policy VPN-group-@domain.y internal
 group-policy VPN-group-@domain.y attributes
- address-pools value pool-@domain.y
+ dhcp-network-scope 10.99.2.64
  group-lock value VPN-tunnel-@domain.y
  vpn-filter value vpn-filter-@domain.y
  vpn-idle-timeout 40
