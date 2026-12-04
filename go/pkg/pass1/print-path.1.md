@@ -26,7 +26,7 @@ Both SOURCE and DESTINATION can be:
 - Interface names (e.g., `interface:r1.n1`)
 
 The output is a sorted JSON array containing the names of all
-networks, routers, and other elements along the path.
+networks and routers along the path.
 
 # OPTIONS
 
