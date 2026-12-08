@@ -6,6 +6,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [2026-12-08-1755]
+
 ### Fixed
 
 - New vpn_attribute "dhcp-server" for ASA VPN must only applied for IPv4,
