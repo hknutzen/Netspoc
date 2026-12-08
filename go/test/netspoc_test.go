@@ -51,7 +51,8 @@ type test struct {
 var tests = []test{
 	{".", outDirT, pass1.SpocMain, netspocCheck},
 	{"ipv6", outDirT, pass1.SpocMain, netspocCheck},
-	{"export-netspoc", outDirT, pass1.ExportMain, exportCheck},
+	{"checkpoint", outDirT, pass1.SpocMain, jsonFilesCheck},
+	{"export-netspoc", outDirT, pass1.ExportMain, jsonFilesCheck},
 	{"format-netspoc", chgInputT, format.Main, formatCheck},
 	{"add-to-netspoc", chgInputT, addto.Main, chgInputCheck},
 	{"expand-group", chgInputT, expand.Main, chgInputCheck},
@@ -295,6 +296,10 @@ func runTest(t *testing.T, tc test, d descr) {
 		stderr = re.ReplaceAllString(stderr, "")
 		// Normalize non-deterministic error messages of encoding/json/v2.
 		stderr = strings.Replace(stderr, "json: unable to ", "json: cannot ", 1)
+		// Normalize different behavior of coreutils cp on different versions of Linux.
+		// cannot overwrite directory 'out/POLICY' with non-directory 'POLICY'
+		stderr = strings.Replace(stderr, "with non-directory 'POLICY'", "with non-directory", 1)
+		stderr = strings.Replace(stderr, "with non-directory 'raw/r1'", "with non-directory", 1)
 		countEq(t, d.Error, stderr)
 	}
 	if d.Output != "" {
@@ -396,7 +401,7 @@ func getBlocks(t *testing.T, data string, blocks []string) string {
 	return out
 }
 
-func exportCheck(t *testing.T, spec, dir string) {
+func jsonFilesCheck(t *testing.T, spec, dir string) {
 	// Blocks of expected output are split by single lines of dashes,
 	// followed by file name.
 	re := regexp.MustCompile(`(?ms)^-+[ ]*\S+[ ]*\n`)
