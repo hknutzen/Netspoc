@@ -6,6 +6,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Fixed
+
+- New vpn_attribute "dhcp-server" for ASA VPN must only applied for IPv4,
+  because the corresponding option "dhcp-server" is only known for IPv4.
+
 ## [2026-12-08-1540]
 
 ### Added
