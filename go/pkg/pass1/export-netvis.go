@@ -1,7 +1,7 @@
 package pass1
 
 import (
-	"encoding/json"
+	"encoding/json/v2"
 	"errors"
 	"fmt"
 	"io"
@@ -63,7 +63,7 @@ type visBase struct {
 type visNeighbor struct {
 	Id            string `json:"id"`
 	NeighborCount int    `json:"neighbor_count"`
-	IsTunnel      bool   `json:"is_tunnel,omitempty"`
+	IsTunnel      bool   `json:"is_tunnel,omitzero"`
 }
 type visNetwork struct {
 	visBase
@@ -102,22 +102,15 @@ func (c *spoc) exportNetvis(stdout io.Writer, path string) {
 	routerList := slices.SortedFunc(maps.Values(c.symTable.router),
 		func(a, b *router) int { return strings.Compare(a.name, b.name) })
 
-	// Map each boundary interface to the areas it borders, ordered by name.
+	// Map each boundary interface to the areas it borders.
+	// Duplicates are harmless: consumers count each area once.
 	roleInAreas := make(map[*routerIntf][]*area)
-	addRole := func(intf *routerIntf, a *area) {
-		for _, x := range roleInAreas[intf] {
-			if x == a {
-				return
-			}
-		}
-		roleInAreas[intf] = append(roleInAreas[intf], a)
-	}
 	for _, a := range areaList {
 		for _, intf := range a.border {
-			addRole(intf, a)
+			roleInAreas[intf] = append(roleInAreas[intf], a)
 		}
 		for _, intf := range a.inclusiveBorder {
-			addRole(intf, a)
+			roleInAreas[intf] = append(roleInAreas[intf], a)
 		}
 	}
 
@@ -163,8 +156,11 @@ func (c *spoc) exportNetvis(stdout io.Writer, path string) {
 	}{
 		networks, routers, areas,
 	}
-	out, _ := json.Marshal(data)
-	fmt.Fprintln(stdout, string(out))
+	json.MarshalWrite(stdout, data,
+		json.Deterministic(true),
+		json.FormatNilSliceAsNull(true),
+	)
+	fmt.Fprintln(stdout)
 
 }
 
@@ -177,12 +173,16 @@ func (c *spoc) exportNetvis(stdout io.Writer, path string) {
 // an enclosing or enclosed area.
 // Areas are reported first, all objects sorted by name.
 func areaNeighborsReal(a *area, home map[*router]*area) []string {
-	var ids []string
+	var areaIDs, objectIDs []string
 	seen := make(map[string]bool)
 	add := func(id string) {
 		if !seen[id] {
 			seen[id] = true
-			ids = append(ids, id)
+			if isAreaID(id) {
+				areaIDs = append(areaIDs, id)
+			} else {
+				objectIDs = append(objectIDs, id)
+			}
 		}
 	}
 	// Area x is a neighbor unless it is a, an ancestor or a descendant.
@@ -208,18 +208,10 @@ func areaNeighborsReal(a *area, home map[*router]*area) []string {
 			add(x.name)
 		}
 	}
-	// Sort area neighbors first, then all by name.
-	slices.SortFunc(ids, func(x, y string) int {
-		xArea, yArea := isAreaID(x), isAreaID(y)
-		if xArea != yArea {
-			if xArea {
-				return -1
-			}
-			return 1
-		}
-		return strings.Compare(x, y)
-	})
-	return ids
+	// Report area neighbors first, each group sorted by name.
+	slices.Sort(areaIDs)
+	slices.Sort(objectIDs)
+	return append(areaIDs, objectIDs...)
 }
 
 // isAreaID returns true, if id denotes an area.
@@ -311,11 +303,6 @@ func getVisArea(a *area, home map[*router]*area, routerList []*router, neighbors
 	}
 	seen := make(map[*router]bool)
 	addRouter := func(r *router) {
-		// A crypto hub is split into a separate router instance named
-		// after its interface. Report the original router instead.
-		if r.origRouter != nil {
-			r = r.origRouter
-		}
 		if seen[r] || home[r] != a {
 			return
 		}
@@ -339,9 +326,6 @@ func getVisArea(a *area, home map[*router]*area, routerList []*router, neighbors
 // neighboring areas it borders on (border or inclusive_border), excluding
 // its home area and enclosing areas. Dual-stack objects are counted once.
 func routerNeighborCount(r *router, home map[*router]*area, roleInAreas map[*routerIntf][]*area) int {
-	if r.origRouter != nil {
-		r = r.origRouter
-	}
 	seenNets := make(map[string]bool)
 	add := func(r *router) {
 		for _, intf := range r.interfaces {

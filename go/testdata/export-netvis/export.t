@@ -192,6 +192,88 @@ router:softclients = {
 =END=
 
 ############################################################
+=TITLE=Area with Crypto Hub Border
+=INPUT=
+ipsec:aes256SHA = {
+ key_exchange = isakmp:aes256SHA; esp_encryption = aes256;
+ esp_authentication = sha; pfs_group = 2; lifetime = 600 sec;
+}
+isakmp:aes256SHA = {
+ authentication = rsasig; encryption = aes256;
+ hash = sha; group = 2; lifetime = 86400 sec;
+}
+crypto:vpn = {type = ipsec:aes256SHA;}
+network:in  = { ip = 10.1.1.0/24; }
+network:dmz = { ip = 192.168.0.0/24; }
+router:asavpn = {
+ managed;
+ model = ASA, VPN;
+ vpn_attributes = { trust-point = ASDM_TrustPoint1; }
+ interface:in  = { ip = 10.1.1.1; hardware = inside; }
+ interface:dmz = { ip = 192.168.0.101; hub = crypto:vpn; hardware = outside; }
+}
+router:soft = {
+ interface:in = { spoke = crypto:vpn; }
+}
+area:a = {
+ border = interface:asavpn.dmz;
+}
+=OUTPUT=
+{
+  "area": {
+    "area:a": {
+      "id": "area:a",
+      "type": "area",
+      "border": ["interface:asavpn.dmz"],
+      "networks": ["network:dmz"],
+      "routers": null,
+      "neighbors": ["router:asavpn"]
+    }
+  },
+  "network": {
+    "network:dmz": {
+      "id": "network:dmz",
+      "type": "network",
+      "in_area": "area:a",
+      "address": "192.168.0.0/24",
+      "neighbors": [{"id": "router:asavpn","neighbor_count": 2}],
+      "hosts": null
+    },
+    "network:in": {
+      "id": "network:in",
+      "type": "network",
+      "address": "10.1.1.0/24",
+      "neighbors": [
+        {"id": "router:asavpn","neighbor_count": 2},
+        {"id": "router:soft","neighbor_count": 1}
+      ],
+      "hosts": null
+    }
+  },
+  "router": {
+    "router:asavpn": {
+      "id": "router:asavpn",
+      "type": "router: standard",
+      "neighbors": [
+        {"id": "network:in","neighbor_count": 2},
+        {"id": "network:dmz","neighbor_count": 1},
+        {"id": "area:a","neighbor_count": 1},
+        {"id": "router:soft","neighbor_count": 1,"is_tunnel": true}
+      ]
+    },
+    "router:soft": {
+      "id": "router:soft",
+      "type": "router",
+      "neighbors": [
+        {"id": "network:in","neighbor_count": 2},
+        {"id": "router:asavpn","neighbor_count": 2,"is_tunnel": true}
+      ]
+    }
+  }
+}
+=END=
+
+############################################################
 =TITLE=One Router Two Areas
 =INPUT=
 router:r1 = {
@@ -333,6 +415,62 @@ network:n1 = { ip = 10.1.1.0/24; }
           "id": "network:n1",
           "neighbor_count": 1
         }
+      ]
+    }
+  }
+}
+=END=
+
+############################################################
+=TITLE=Area with Routing only Router
+=INPUT=
+network:n1 = { ip = 10.1.1.0/24; }
+network:n2 = { ip = 10.1.2.0/24; }
+router:r1 = {
+ managed = routing_only;
+ model = ASA;
+ interface:n1 = { ip = 10.1.1.1; hardware = n1; }
+ interface:n2 = { ip = 10.1.2.1; hardware = n2; }
+}
+area:a = {
+ anchor = network:n1;
+}
+=OUTPUT=
+{
+  "area": {
+    "area:a": {
+      "id": "area:a",
+      "type": "area",
+      "networks": ["network:n1", "network:n2"],
+      "routers": ["router:r1"]
+    }
+  },
+  "network": {
+    "network:n1": {
+      "id": "network:n1",
+      "type": "network",
+      "in_area": "area:a",
+      "address": "10.1.1.0/24",
+      "neighbors": [{"id": "router:r1","neighbor_count": 2}],
+      "hosts": null
+    },
+    "network:n2": {
+      "id": "network:n2",
+      "type": "network",
+      "in_area": "area:a",
+      "address": "10.1.2.0/24",
+      "neighbors": [{"id": "router:r1","neighbor_count": 2}],
+      "hosts": null
+    }
+  },
+  "router": {
+    "router:r1": {
+      "id": "router:r1",
+      "type": "router: routing_only",
+      "in_area": "area:a",
+      "neighbors": [
+        {"id": "network:n1","neighbor_count": 1},
+        {"id": "network:n2","neighbor_count": 1}
       ]
     }
   }
