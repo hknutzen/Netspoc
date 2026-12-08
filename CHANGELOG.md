@@ -9,11 +9,16 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ### Added
 
 - Added compiler support for Checkpoint firewalls using model = Checkpoint.
-- Managed routers must use a VRF (router:name@vrf) and have a corresponding unmanaged router with management_instance.
-- managed = local is not supported.
-- Generates JSON containing network-layer policies and rules per VRF, host and service objects, and gateway routes for IPv4 and IPv6. TCP, UDP, ICMP, ICMPv6 and other IP protocols are supported.
-- Names rules after their Netspoc services, includes service descriptions as comments, and appends a cleanup rule that drops remaining traffic. Source and destination lists with at least 100 distinct objects are represented by groups.
-- Bypasses NetSPoC's pass2 optimizations so that the generated firewall rules remain traceable to the Netspoc rules. Earlier compilation steps can still split or transform rules and protocol ranges.
+  - Managed routers must use a VRF (router:name@vrf) and have a corresponding unmanaged router with management_instance.
+  - managed = local is not supported.
+  - Generates JSON containing network-layer policies and rules per VRF, host and service objects, and gateway routes for IPv4 and IPv6. TCP, UDP, ICMP, ICMPv6 and other IP protocols are supported.
+  - Names rules after their Netspoc services, includes service descriptions as comments, and appends a cleanup rule that drops remaining traffic. Source and destination lists with at least 100 distinct objects are represented by groups.
+  - Bypasses NetSPoC's pass2 optimizations so that the generated firewall rules remain traceable to the Netspoc rules. Earlier compilation steps can still split or transform rules and protocol ranges.
+- Add dhcp-server to vpn_attributes to get remote IP
+
+### Changed
+- export-netvis: Fix Neighborhood-Creation for Dualstack Objects (#79)
+- Use only ASCII as id in generated ASA code (#81)
 
 
 ## [2026-10-27-1310]
