@@ -63,6 +63,8 @@ network:customers2 = {
   range6 = 99:2::0 - 99:2::3f;
   vpn_attributes = { split-tunnel-policy = tunnelspecified;
                      check-subject-name = ou;
+                     # DHCP server is only applicable for IPv4.
+                     dhcp-server = subnet-selection 10.1.1.10 10.1.1.11;
                    }
  }
 }
@@ -97,12 +99,12 @@ access-list split-tunnel-1 standard permit 10.1.1.0 255.255.255.0
 ! vpn-filter-domain.x
 access-list vpn-filter-domain.x extended permit ip 10.99.2.0 255.255.255.192 any4
 access-list vpn-filter-domain.x extended deny ip any4 any4
-ip local pool pool-domain.x 10.99.2.0-10.99.2.63 mask 255.255.255.192
 crypto ca certificate map ca-map-domain.x 10
  subject-name attr ou co domain.x
 tunnel-group VPN-tunnel-domain.x type remote-access
 tunnel-group VPN-tunnel-domain.x general-attributes
  default-group-policy VPN-group-domain.x
+ dhcp-server subnet-selection 10.1.1.10 10.1.1.11
 tunnel-group VPN-tunnel-domain.x ipsec-attributes
  ikev1 trust-point ASDM_TrustPoint1
  ikev1 user-authentication none
@@ -111,7 +113,7 @@ tunnel-group VPN-tunnel-domain.x webvpn-attributes
 tunnel-group-map ca-map-domain.x 10 VPN-tunnel-domain.x
 group-policy VPN-group-domain.x internal
 group-policy VPN-group-domain.x attributes
- address-pools value pool-domain.x
+ dhcp-network-scope 10.99.2.0
  split-tunnel-network-list value split-tunnel-1
  split-tunnel-policy tunnelspecified
  vpn-filter value vpn-filter-domain.x

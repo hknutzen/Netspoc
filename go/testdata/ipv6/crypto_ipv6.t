@@ -1252,6 +1252,7 @@ network:customers2 = {
  host:id:@domain.y = {
   range6 = ::a63:240 - ::a63:27f;
   vpn_attributes = { vpn-idle-timeout = 40;
+                     dhcp-server = subnet-selection ::a01:10a ::a01:10b;
                         trust-point = ASDM_TrustPoint3;
                         group-lock; }
  }
@@ -1267,6 +1268,7 @@ network:customers2 = {
 
 ############################################################
 =TITLE=VPN ASA with software clients
+=TODO= No IPv6
 =TEMPL=input
 [[topo]]
 network:work1 = { ip6 = ::a00:100/120; host:h1 = { ip6 = ::a00:10a; } }
@@ -1337,12 +1339,12 @@ tunnel-group-map default-group VPN-single
 ! vpn-filter-@domain.y
 access-list vpn-filter-@domain.y extended permit ip ::a63:240/122 any6
 access-list vpn-filter-@domain.y extended deny ip any6 any6
-ipv6 local pool pool-@domain.y ::a63:241/122 63
 crypto ca certificate map ca-map-@domain.y 10
  subject-name attr ea co @domain.y
 tunnel-group VPN-tunnel-@domain.y type remote-access
 tunnel-group VPN-tunnel-@domain.y general-attributes
  default-group-policy VPN-group-@domain.y
+ dhcp-server subnet-selection ::a01:10a ::a01:10b
 tunnel-group VPN-tunnel-@domain.y ipsec-attributes
  ikev1 trust-point ASDM_TrustPoint3
  ikev1 user-authentication none
@@ -1351,8 +1353,8 @@ tunnel-group VPN-tunnel-@domain.y webvpn-attributes
 tunnel-group-map ca-map-@domain.y 10 VPN-tunnel-@domain.y
 group-policy VPN-group-@domain.y internal
 group-policy VPN-group-@domain.y attributes
+ dhcp-network-scope ::a63:240
  group-lock value VPN-tunnel-@domain.y
- ipv6-address-pools value pool-@domain.y
  vpn-filter value vpn-filter-@domain.y
  vpn-idle-timeout 40
 --
@@ -2150,6 +2152,7 @@ router:softclients = {
 network:customers1 = {
  ip6 = ::a63:100/120;
  vpn_attributes = { check-extended-key-usage = 1.3.6.1.4.1.311.20.2.2; }
+ host:id:büro@domain.x = { ip6 = ::a63:109; }
  host:id:foo@domain.x = { ip6 = ::a63:10a; }
  host:id:long-first-name.long-second-name@long-domain.xyz = {
   ip6 = ::a63:10b;
@@ -2189,6 +2192,15 @@ tunnel-group VPN-single webvpn-attributes
  authentication certificate
 tunnel-group-map default-group VPN-single
 --
+! vpn-filter-1
+access-list vpn-filter-1 extended permit ip host ::a63:109 any6
+access-list vpn-filter-1 extended deny ip any6 any6
+username büro@domain.x nopassword
+username büro@domain.x attributes
+ vpn-framed-ipv6-address ::a63:109/120
+ service-type remote-access
+ vpn-filter value vpn-filter-1
+--
 ! vpn-filter-foo@domain.x
 access-list vpn-filter-foo@domain.x extended permit ip host ::a63:10a any6
 access-list vpn-filter-foo@domain.x extended deny ip any6 any6
@@ -2198,18 +2210,18 @@ username foo@domain.x attributes
  service-type remote-access
  vpn-filter value vpn-filter-foo@domain.x
 --
-! vpn-filter-1
-access-list vpn-filter-1 extended permit ip host ::a63:10b any6
-access-list vpn-filter-1 extended deny ip any6 any6
-group-policy VPN-group-1 internal
-group-policy VPN-group-1 attributes
+! vpn-filter-2
+access-list vpn-filter-2 extended permit ip host ::a63:10b any6
+access-list vpn-filter-2 extended deny ip any6 any6
+group-policy VPN-group-2 internal
+group-policy VPN-group-2 attributes
  banner value Willkommen zu Hause
 username long-first-name.long-second-name@long-domain.xyz nopassword
 username long-first-name.long-second-name@long-domain.xyz attributes
  vpn-framed-ipv6-address ::a63:10b/120
  service-type remote-access
- vpn-filter value vpn-filter-1
- vpn-group-policy VPN-group-1
+ vpn-filter value vpn-filter-2
+ vpn-group-policy VPN-group-2
 --
 crypto ca certificate map ca-map-@domain.x 10
  subject-name attr ea co @domain.x

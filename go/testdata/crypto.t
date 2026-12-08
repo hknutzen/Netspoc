@@ -1268,6 +1268,7 @@ network:customers2 = {
 
 ############################################################
 =TITLE=VPN ASA with software clients
+# No IPv6 dhcp-server
 =TEMPL=input
 [[topo]]
 network:work1 = { ip = 10.0.1.0/24; host:h1 = { ip = 10.0.1.10; } }

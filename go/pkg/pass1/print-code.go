@@ -805,25 +805,25 @@ func (c *spoc) printAsavpn(fh *os.File, r *router) {
 					}
 					fmt.Fprintln(fh)
 				} else {
-					if _, ok := attributes["dhcp-server"]; ok {
+					name := "pool-" + idName
+					if ipv6 {
+						// Attribute "dhcp-server" is only supported for IPv4.
+						delete(attributes, "dhcp-server")
+						// First address can't be used.
+						first := src.ipp.Addr().Next()
+						bits := src.ipp.Bits()
+						count := 1<<(128-bits) - 1
+						fmt.Fprintf(fh, "ipv6 local pool %s %s/%d %d\n",
+							name, first, bits, count)
+						attributes["ipv6-address-pools"] = name
+					} else if _, ok := attributes["dhcp-server"]; ok {
 						attributes["dhcp-network-scope"] = src.ipp.Addr().String()
 					} else {
-						name := "pool-" + idName
-						if ipv6 {
-							// First address can't be used.
-							first := src.ipp.Addr().Next()
-							bits := src.ipp.Bits()
-							count := 1<<(128-bits) - 1
-							fmt.Fprintf(fh, "ipv6 local pool %s %s/%d %d\n",
-								name, first, bits, count)
-							attributes["ipv6-address-pools"] = name
-						} else {
-							max := netipx.RangeOfPrefix(src.ipp).To().String()
-							mask := net.IP(net.CIDRMask(src.ipp.Bits(), 32)).String()
-							fmt.Fprintf(fh, "ip local pool %s %s-%s mask %s\n",
-								name, ip, max, mask)
-							attributes["address-pools"] = name
-						}
+						max := netipx.RangeOfPrefix(src.ipp).To().String()
+						mask := net.IP(net.CIDRMask(src.ipp.Bits(), 32)).String()
+						fmt.Fprintf(fh, "ip local pool %s %s-%s mask %s\n",
+							name, ip, max, mask)
+						attributes["address-pools"] = name
 					}
 					attributes["vpn-filter"] = filterName
 					groupPolicyName := "VPN-group-" + idName
