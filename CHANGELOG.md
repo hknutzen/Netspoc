@@ -6,6 +6,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [2026-12-08-1540]
+
 ### Added
 
 - Added compiler support for Checkpoint firewalls using model = Checkpoint.
