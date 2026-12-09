@@ -259,7 +259,7 @@ func (c *spoc) routerHome() map[*router]*area {
 // smaller name.
 func areaSmaller(a, b *area) bool {
 	sa, sb := areaSize(a), areaSize(b)
-	return sa < sb || (sa == sb && strings.Compare(a.name, b.name) < 0)
+	return sa < sb || (sa == sb && a.name < b.name)
 }
 
 func areaSize(a *area) int {
