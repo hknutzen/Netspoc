@@ -224,32 +224,60 @@ func isAreaID(id string) bool {
 // interfaces.
 func (c *spoc) routerHome() map[*router]*area {
 	home := make(map[*router]*area)
+	// A dual-stack router is exported as a single object, but its IPv4 and
+	// IPv6 parts are stored separately. Store the home area for both parts.
+	setHome := func(r *router, a *area) {
+		home[r] = a
+		if r6 := r.combined46; r6 != nil {
+			home[r6] = a
+		}
+	}
+	hasHome := func(r *router) bool {
+		if _, found := home[r]; found {
+			return true
+		}
+		if r6 := r.combined46; r6 != nil {
+			_, found := home[r6]
+			return found
+		}
+		return false
+	}
 	// ascendingAreas is ordered by size, then name; the first match is smallest.
 	for _, a := range c.ascendingAreas {
 		for _, r := range a.managedRouters {
-			if _, found := home[r]; !found {
-				home[r] = a
+			if !hasHome(r) {
+				setHome(r, a)
 			}
 		}
 	}
-	// Routers without managed area.
+	// Routers without managed area. Check the interfaces of both parts of a
+	// dual-stack router: the relevant part is not always the IPv4 one.
 	for _, r := range c.symTable.router {
 		if r.managed != "" {
 			continue
 		}
-		if _, found := home[r]; found {
+		if hasHome(r) {
 			continue
 		}
-		intfs := r.origIntfs
-		if intfs == nil {
-			intfs = r.interfaces
-		}
-		for _, intf := range intfs {
-			if a := intf.network.zone.inArea; a != nil {
-				if cur := home[r]; cur == nil || areaSmaller(a, cur) {
-					home[r] = a
+		var smallest *area
+		for _, x := range []*router{r, r.combined46} {
+			if x == nil {
+				continue
+			}
+			intfs := x.origIntfs
+			if intfs == nil {
+				intfs = x.interfaces
+			}
+			for _, intf := range intfs {
+				if a := intf.network.zone.inArea; a != nil {
+					if smallest == nil || areaSmaller(a, smallest) {
+						smallest = a
+					}
 				}
 			}
+		}
+		if smallest != nil {
+			setHome(r, smallest)
 		}
 	}
 	return home

@@ -631,6 +631,114 @@ router:r_v6 = {
 =END=
 
 ############################################################
+=TITLE=Dualstack Unmanaged Router in Area via IPv6 Interface
+=INPUT=
+network:n1 = { ip = 10.1.1.0/24; }
+network:n2 = { ip6 = 2001:db8:2::/64; }
+
+router:r1 = {
+    interface:n1 = { ip = 10.1.1.1; }
+    interface:n2 = { ip6 = 2001:db8:2::1; }
+}
+
+area:a = { anchor = network:n2; }
+=OUTPUT=
+{
+  "area": {
+    "area:a": {
+      "id": "area:a",
+      "type": "area",
+      "networks": ["network:n2"],
+      "routers": ["router:r1"]
+    }
+  },
+  "network": {
+    "network:n1": {
+      "id": "network:n1",
+      "type": "network",
+      "address": "10.1.1.0/24",
+      "neighbors": [{"id": "router:r1", "neighbor_count": 2}],
+      "hosts": null
+    },
+    "network:n2": {
+      "id": "network:n2",
+      "type": "network",
+      "in_area": "area:a",
+      "address": "2001:db8:2::/64",
+      "neighbors": [{"id": "router:r1", "neighbor_count": 2}],
+      "hosts": null
+    }
+  },
+  "router": {
+    "router:r1": {
+      "id": "router:r1",
+      "type": "router",
+      "in_area": "area:a",
+      "neighbors": [
+        {"id": "network:n1", "neighbor_count": 1},
+        {"id": "network:n2", "neighbor_count": 1}
+      ]
+    }
+  }
+}
+=END=
+
+############################################################
+=TITLE=Dualstack Managed Router in Area via IPv6 Interface
+=INPUT=
+network:n1 = { ip = 10.1.1.0/24; }
+network:n2 = { ip6 = 2001:db8:2::/64; }
+
+router:r1 = {
+    managed;
+    model = ASA;
+    interface:n1 = { ip = 10.1.1.1; hardware = n1; }
+    interface:n2 = { ip6 = 2001:db8:2::1; hardware = n2; }
+}
+
+area:a = { anchor = network:n2; }
+=OUTPUT=
+{
+  "area": {
+    "area:a": {
+      "id": "area:a",
+      "type": "area",
+      "networks": ["network:n2"],
+      "routers": ["router:r1"]
+    }
+  },
+  "network": {
+    "network:n1": {
+      "id": "network:n1",
+      "type": "network",
+      "address": "10.1.1.0/24",
+      "neighbors": [{"id": "router:r1", "neighbor_count": 2}],
+      "hosts": null
+    },
+    "network:n2": {
+      "id": "network:n2",
+      "type": "network",
+      "in_area": "area:a",
+      "address": "2001:db8:2::/64",
+      "neighbors": [{"id": "router:r1", "neighbor_count": 2}],
+      "hosts": null
+    }
+  },
+  "router": {
+    "router:r1": {
+      "id": "router:r1",
+      "type": "router: standard",
+      "in_area": "area:a",
+      "neighbors": [
+        {"id": "network:n1", "neighbor_count": 1},
+        {"id": "network:n2", "neighbor_count": 1}
+      ]
+    }
+  }
+}
+=END=
+
+############################################################
 =TITLE=Nested Areas with Neighbor Detection
 =INPUT=
 
