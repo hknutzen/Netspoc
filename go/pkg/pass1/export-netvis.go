@@ -147,7 +147,7 @@ func (c *spoc) exportNetvis(stdout io.Writer, path string) {
 		getVisNetwork(n, networks, home, roleInAreas, areaCount)
 	}
 	for _, r := range c.symTable.router {
-		getVisRouter(r, home, roleInAreas, areaCount, routers)
+		getVisRouter(r, routers, home, roleInAreas, areaCount)
 	}
 	data := struct {
 		Network map[string]visNetwork `json:"network"`
@@ -494,7 +494,7 @@ func getVisNetwork(net *network, networks map[string]visNetwork, home map[*route
 	networks[net.name] = node
 }
 
-func getVisRouter(r *router, home map[*router]*area, roleInAreas map[*routerIntf][]*area, areaCount map[*area]int, routers map[string]visRouter) {
+func getVisRouter(r *router, routers map[string]visRouter, home map[*router]*area, roleInAreas map[*routerIntf][]*area, areaCount map[*area]int) {
 	var node visRouter
 	node.Id = r.name
 
