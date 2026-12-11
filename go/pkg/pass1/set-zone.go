@@ -873,17 +873,8 @@ func (p *host) toRouter(r *router)       { r.policyDistributionPoint = p }
 
 func (l protoList) attrName() string { return "general_permit" }
 func (l protoList) isNil() bool      { return l == nil }
-func (l1 protoList) equal(a routerAttr) bool {
-	l2 := a.(protoList)
-	if len(l1) != len(l2) {
-		return false
-	}
-	for i, p := range l1 {
-		if p != l2[i] {
-			return false
-		}
-	}
-	return true
+func (l protoList) equal(a routerAttr) bool {
+	return slices.Equal(l, a.(protoList))
 }
 func (l protoList) toRouter(r *router) { r.generalPermit = l }
 
