@@ -3524,11 +3524,6 @@ func (c *spoc) checkGeneralPermit() {
 			r.generalPermit, r.ipV6, r.isCombined46(),
 			"general_permit of "+r.name)
 	}
-	for _, ar := range c.ascendingAreas {
-		ar.routerAttributes.generalPermit = c.checkProtoListV4V6(
-			ar.routerAttributes.generalPermit, ar.ipV6, ar.isCombined46(),
-			"general_permit of router_attributes of "+ar.name)
-	}
 }
 
 // Check if protocols are valid in IPv4 / IPv6 context.

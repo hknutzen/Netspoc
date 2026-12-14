@@ -622,6 +622,13 @@ type protoList []*proto
 func (l *protoList) push(p *proto) {
 	*l = append(*l, p)
 }
+func (l protoList) String() string {
+	var names []string
+	for _, p := range l {
+		names = append(names, p.name)
+	}
+	return strings.Join(names, ",")
+}
 
 type protoGroup struct {
 	usedObj

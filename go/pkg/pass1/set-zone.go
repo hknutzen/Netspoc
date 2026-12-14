@@ -617,6 +617,9 @@ func (c *spoc) setArea1(
 func (c *spoc) checkCombined46Areas(inArea objInArea) {
 AREA:
 	for _, a := range c.ascendingAreas {
+		a.routerAttributes.generalPermit = c.checkProtoListV4V6(
+			a.routerAttributes.generalPermit, a.ipV6, a.isCombined46(),
+			"general_permit of router_attributes of "+a.name)
 		if a.ipV6 {
 			continue
 		}
@@ -655,8 +658,16 @@ func (c *spoc) checkAreaSubsetRelations(inArea objInArea) {
 		return len(a.zones) + len(a.managedRouters)
 	}
 	// Sort areas by size or by name on equal size.
+	// IPv6 areas must be placed after IPv4 areas for use in
+	// function inheritRouterAttributes.
 	sortBySize := func(l []*area) {
 		slices.SortStableFunc(l, func(a, b *area) int {
+			if a.ipV6 != b.ipV6 {
+				if a.ipV6 {
+					return 1
+				}
+				return -1
+			}
 			if cmp := cmp.Compare(size(a), size(b)); cmp != 0 {
 				return cmp
 			}
@@ -864,6 +875,7 @@ type routerAttr interface {
 	isNil() bool
 	equal(routerAttr) bool
 	toRouter(*router)
+	String() string
 }
 
 func (p *host) attrName() string         { return "policy_distribution_point" }
@@ -937,6 +949,18 @@ func (c *spoc) inheritRouterAttributes(
 			}
 		} else {
 			at1.toRouter(r)
+			if _, ok := at1.(protoList); !ok && r.ipV6 {
+				// IPv4 part of dual stack router has already been processed,
+				// because IPv6 areas are placed after IPv4 in c.ascendingAreas.
+				if r4 := r.combined46; r4 != nil {
+					at2 := getAttr(&r4.routerAttributes)
+					if !at1.equal(at2) {
+						c.err(
+							"Dual stack %s inherits different %q: IPv4 %s and IPv6 %s",
+							r, at1.attrName(), at2, at1)
+					}
+				}
+			}
 		}
 	}
 	// Distribute to managed routers of area.
