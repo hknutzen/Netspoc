@@ -184,8 +184,7 @@ type aclInfo struct {
 	logDeny                                          string
 }
 
-func convertACLs(
-	jACL *jcode.ACLInfo, jData *jcode.RouterData, ipv6 bool) *aclInfo {
+func convertACLs(jACL *jcode.ACLInfo, ipv6 bool) *aclInfo {
 
 	// Process networks and protocols of each interface individually,
 	// because relation between networks may be changed by NAT.
@@ -301,7 +300,7 @@ func readJSON(path string) *routerData {
 	rData.doObjectgroup = jData.DoObjectgroup
 	acls := make([]*aclInfo, len(jData.ACLs))
 	for i, jACL := range jData.ACLs {
-		aclInfo := convertACLs(jACL, jData, rData.ipv6)
+		aclInfo := convertACLs(jACL, rData.ipv6)
 		acls[i] = aclInfo
 		if rData.model == "Linux" {
 			addTCPUDPIcmp(aclInfo.prt2obj)
