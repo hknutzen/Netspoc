@@ -50,7 +50,7 @@ type chkpRule struct {
 	ServiceNegate     bool         `json:"service-negate,omitempty"`
 	Track             *chkpTrack   `json:"track,omitempty"`
 	InstallOn         []chkpName   `json:"install-on"`
-	Position          interface{}  `json:"position,omitempty"`
+	Position          any          `json:"position,omitempty"`
 	Append            bool         `json:"append,omitempty"` // From raw file.
 	needed            bool
 }
