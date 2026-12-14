@@ -273,6 +273,9 @@ func runTest(t *testing.T, tc test, d descr) {
 	if status == 0 {
 		if d.Error != "" {
 			t.Error("Unexpected success")
+			if stderr != "" {
+				t.Errorf("StdERR:\n%s", stderr)
+			}
 			return
 		}
 		if d.Warning != "" || stderr != "" {
