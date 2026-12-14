@@ -1325,17 +1325,6 @@ func (c *spoc) setupArea(v *ast.Area) {
 		}
 	}
 	c.ascendingAreas.push(ar)
-	if p := ar.routerAttributes.policyDistributionPoint; p != nil {
-		if p.ipV6 != ar.ipV6 {
-			if ar2 == nil {
-				ar.routerAttributes.policyDistributionPoint = nil
-				c.warn("Ignoring %s 'policy_distribution_point' at %s %s",
-					ipvx(p.ipV6), ipvx(ar.ipV6), ar)
-			}
-		} else if ar2 != nil {
-			ar2.routerAttributes.policyDistributionPoint = nil
-		}
-	}
 	if ar.nat != nil && ar.ipV6 {
 		c.err("NAT not supported for IPv6 %s", ar)
 	}

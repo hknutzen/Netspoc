@@ -558,7 +558,6 @@ func (c *spoc) setArea1(
 					routerAttributes: a.routerAttributes,
 					autoIPv6Hosts:    a.autoIPv6Hosts,
 				}
-				a46.routerAttributes.policyDistributionPoint = nil
 				a.combined46 = a46
 				c.ascendingAreas = append(c.ascendingAreas, a46)
 			}
@@ -617,13 +616,26 @@ func (c *spoc) setArea1(
 func (c *spoc) checkCombined46Areas(inArea objInArea) {
 AREA:
 	for _, a := range c.ascendingAreas {
+		// Remove v4-only/v6-only protocols from v6/v4 area.
 		a.routerAttributes.generalPermit = c.checkProtoListV4V6(
 			a.routerAttributes.generalPermit, a.ipV6, a.isCombined46(),
 			"general_permit of router_attributes of "+a.name)
+
+		a6 := a.combined46
+		// Check for v4/v6 PDP in v6/v4 area.
+		if p := a.routerAttributes.policyDistributionPoint; p != nil {
+			if p.ipV6 != a.ipV6 {
+				a.routerAttributes.policyDistributionPoint = nil
+				if a6 == nil {
+					c.warn("Ignoring %s 'policy_distribution_point' at %s %s",
+						ipvx(p.ipV6), ipvx(a.ipV6), a)
+				}
+			}
+		}
+
 		if a.ipV6 {
 			continue
 		}
-		a6 := a.combined46
 		if a6 == nil {
 			continue
 		}

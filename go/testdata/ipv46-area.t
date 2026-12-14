@@ -256,7 +256,41 @@ Warning: Ignoring IPv4 'policy_distribution_point' at IPv6 area:a1
 =END=
 
 ############################################################
-=TITLE=Ignore IPv4 policy_distribution_point at IPv6 part of combined area
+=TITLE=IPv6 policy_distribution_point at pure IPv4 area
+=INPUT=
+area:a1 = { anchor = network:n1;
+ router_attributes = { policy_distribution_point = host:h6; }
+}
+network:n1 = { ip = 10.1.1.0/24; }
+network:n2 = { ip6 = 2001:db8:1:2::/64;
+ host:h6 = { ip6 = 2001:db8:1:2::a; }
+}
+router:u = {
+ interface:n1;
+ interface:n2;
+}
+=WARNING=
+Warning: Ignoring IPv6 'policy_distribution_point' at IPv4 area:a1
+=END=
+
+############################################################
+=TITLE=Ignore IPv6 policy_distribution_point at IPv4 part of dual stack area
+=INPUT=
+area:a1 = { anchor = network:n1;
+ router_attributes = { policy_distribution_point = host:h6; }
+}
+network:n1 = { ip = 10.1.1.0/24;  ip6 = 2001:db8:1:2::/64;
+ host:h6 = { ip6 = 2001:db8:1:2::a; }
+}
+router:r1 = {
+ managed;
+ model = ASA;
+ interface:n1 = { ip = 10.1.1.1; hardware = n1; }
+}
+=WARNING=NONE
+
+############################################################
+=TITLE=Ignore IPv4 policy_distribution_point at IPv6 part of dual stack area
 =INPUT=
 area:a1 = { anchor = network:n1;
  router_attributes = { policy_distribution_point = host:h1; }
@@ -422,11 +456,11 @@ Error: Dual stack router:r1 inherits different "owner": IPv4 owner:o1 and IPv6 o
 =INPUT=
 area:a1 = {
  inclusive_border = interface:r1.n1;
- router_attributes = { policy_distribution_point = host:h4; }
+ router_attributes = { policy_distribution_point = host:h6; }
 }
 area:a2 = {
  inclusive_border = interface:r1.n2;
- router_attributes = { policy_distribution_point = host:h6; }
+ router_attributes = { policy_distribution_point = host:h4; }
 }
 network:n1 = { ip = 10.1.1.0/24; }
 network:n2 = { ip6 = 2001:db8:1:2::/64; }
