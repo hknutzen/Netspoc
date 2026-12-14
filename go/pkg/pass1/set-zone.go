@@ -875,7 +875,6 @@ type routerAttr interface {
 	isNil() bool
 	equal(routerAttr) bool
 	toRouter(*router)
-	String() string
 }
 
 func (p *host) attrName() string         { return "policy_distribution_point" }
@@ -949,15 +948,22 @@ func (c *spoc) inheritRouterAttributes(
 			}
 		} else {
 			at1.toRouter(r)
-			if _, ok := at1.(protoList); !ok && r.ipV6 {
+			if r.ipV6 {
+				showErr := func(v1, v2 string) {
+					c.err("Dual stack %s inherits different %q: IPv4 %s and IPv6 %s",
+						r, at1.attrName(), v2, v1)
+				}
 				// IPv4 part of dual stack router has already been processed,
 				// because IPv6 areas are placed after IPv4 in c.ascendingAreas.
 				if r4 := r.combined46; r4 != nil {
 					at2 := getAttr(&r4.routerAttributes)
 					if !at1.equal(at2) {
-						c.err(
-							"Dual stack %s inherits different %q: IPv4 %s and IPv6 %s",
-							r, at1.attrName(), at2, at1)
+						switch x1 := at1.(type) {
+						case *host:
+							showErr(x1.String(), at2.(*host).String())
+						case *owner:
+							showErr(x1.String(), at2.(*owner).String())
+						}
 					}
 				}
 			}
