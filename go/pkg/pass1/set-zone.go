@@ -9,7 +9,7 @@ import (
 )
 
 // setZone create zones and areas.
-func (c *spoc) setZone() objInArea {
+func (c *spoc) setZone() {
 	c.progress("Preparing security zones and areas")
 	c.setZones()
 	c.clusterZones()
@@ -26,7 +26,6 @@ func (c *spoc) setZone() objInArea {
 	c.sortedSpoc(func(c *spoc) { c.propagateOwners() })
 	c.markSubnetsInZoneCluster()
 	c.updateSubnetRelation()
-	return inArea // For use in cut-netspoc
 }
 
 // setZones creates new zone for every network without a zone.
