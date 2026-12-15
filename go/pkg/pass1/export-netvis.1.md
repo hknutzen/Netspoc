@@ -17,9 +17,10 @@ visualization purposes.
 
 The JSON output contains:
 
-- **Networks**: IP addresses, areas, connected routers, and hosts
-- **Routers**: Type (managed/routing_only), connected networks, and tunnel information
-- **Relationships**: Neighbor connections between networks and routers
+- **Networks**: IP addresses, areas, connected routers, hosts, and neighboring areas
+- **Routers**: Type (managed/routing_only), home area, connected networks, tunnel information, and neighboring areas
+- **Areas**: Borders, member networks and routers, nested areas, and neighboring objects
+- **Relationships**: Neighbor connections between networks, routers, and areas
 
 This data can be used by visualization tools to create graphical representations
 of the network topology.
@@ -34,24 +35,48 @@ of the network topology.
 
 # OUTPUT FORMAT
 
-The output is a JSON object with two main sections:
+The output is a JSON object with three main sections:
 
 - `network`: A map of network objects with their properties and neighbors
 - `router`: A map of router objects with their properties and connected networks
+- `area`: A map of security areas with their members and neighboring objects
+
+Neighbors of networks, routers, and areas are objects with these fields:
+
+- `id`: Name of the neighboring object
+- `neighbor_count`: Number of neighbors of the referenced object
+- `is_tunnel`: Set to `true` if the connection is a tunnel
 
 Each network object includes:
+
 - `id`: Network name
 - `type`: Object type (network)
-- `address`: IP address/prefix
+- `address`: IPv4 or IPv6 address/prefix
+- `address2`: Address of the second IP family of a dual-stack network
 - `in_area`: Area name (if applicable)
-- `neighbors`: List of connected routers
+- `neighbors`: List of connected routers and neighboring areas
 - `hosts`: List of hosts in the network
 
 Each router object includes:
+
 - `id`: Router name
 - `type`: Router type (managed model or routing_only)
-- `neighbors`: List of connected networks
-- `is_tunnel`: Indicates if connection is a tunnel
+- `in_area`: Area name of the router's home area (if applicable)
+- `neighbors`: List of connected networks and neighboring areas
+
+Each area object includes:
+
+- `id`: Area name
+- `type`: Object type (area)
+- `in_area`: Name of the enclosing area (if applicable)
+- `border`: Interfaces at the area border. The router is outside the area,
+  the network is inside.
+- `inclusive_border`: Interfaces at the area border. The network is outside
+  the area, the router is inside.
+- `networks`: Networks inside the area
+- `routers`: Routers inside the area
+- `child_areas`: Areas directly nested in this area
+- `neighbors`: Networks, routers and areas on the other side of the area border
 
 # EXAMPLES
 
