@@ -73,15 +73,15 @@ type visNetwork struct {
 type visRouter = visBase
 
 type visArea struct {
-	Id              string   `json:"id"`
-	Type            string   `json:"type"`
-	InArea          string   `json:"in_area,omitempty"`
-	Border          []string `json:"border,omitempty"`
-	InclusiveBorder []string `json:"inclusive_border,omitempty"`
-	Networks        []string `json:"networks"`
-	Routers         []string `json:"routers"`
-	ChildAreas      []string `json:"child_areas,omitempty"`
-	Neighbors       []string `json:"neighbors,omitempty"`
+	Id              string        `json:"id"`
+	Type            string        `json:"type"`
+	InArea          string        `json:"in_area,omitempty"`
+	Border          []string      `json:"border,omitempty"`
+	InclusiveBorder []string      `json:"inclusive_border,omitempty"`
+	Networks        []string      `json:"networks"`
+	Routers         []string      `json:"routers"`
+	ChildAreas      []string      `json:"child_areas,omitempty"`
+	Neighbors       []visNeighbor `json:"neighbors,omitempty"`
 }
 
 func (c *spoc) exportNetvis(stdout io.Writer, path string) {
@@ -135,12 +135,25 @@ func (c *spoc) exportNetvis(stdout io.Writer, path string) {
 		}
 	}
 	areaCount := make(map[*area]int)
+	areaCountByName := make(map[string]int)
 	for _, a := range areaList {
-		areaCount[a] = areaNeighborCount(a, neighborList)
+		count := areaNeighborCount(a, neighborList)
+		areaCount[a] = count
+		areaCountByName[a.name] = count
+	}
+	routerByName := make(map[string]*router, len(routerList))
+	for _, r := range routerList {
+		routerByName[r.name] = r
+	}
+	netByName := make(map[string]*network, len(netList))
+	for _, n := range netList {
+		netByName[n.name] = n
 	}
 
 	for _, a := range areaList {
-		areas[a.name] = getVisArea(a, home, routerList, neighborList[a], childAreas[a], areaNetworks[a])
+		areas[a.name] = getVisArea(a, home, routerList,
+			visAreaNeighbors(neighborList[a], home, roleInAreas, areaCountByName, routerByName, netByName),
+			childAreas[a], areaNetworks[a])
 	}
 
 	for _, n := range c.symTable.network {
@@ -310,7 +323,7 @@ func areaIsAncestor(a, b *area) bool {
 // getVisArea builds the visArea node. Its routers are the entries of
 // routerList whose home area is a; networks, child areas and neighbors are
 // passed in precomputed.
-func getVisArea(a *area, home map[*router]*area, routerList []*router, neighbors []string, childAreas []*area, networks []*network) visArea {
+func getVisArea(a *area, home map[*router]*area, routerList []*router, neighbors []visNeighbor, childAreas []*area, networks []*network) visArea {
 	node := visArea{
 		Id:   a.name,
 		Type: "area",
@@ -435,6 +448,27 @@ func areaNeighborCount(a *area, neighborList map[*area][]string) int {
 		}
 	}
 	return count
+}
+
+func visAreaNeighbors(ids []string, home map[*router]*area, roleInAreas map[*routerIntf][]*area, areaCountByName map[string]int, routerByName map[string]*router, netByName map[string]*network) []visNeighbor {
+	out := make([]visNeighbor, 0, len(ids))
+	for _, id := range ids {
+		n := visNeighbor{Id: id}
+		switch {
+		case isAreaID(id):
+			n.NeighborCount = areaCountByName[id]
+		case strings.HasPrefix(id, "router:"):
+			if r := routerByName[id]; r != nil {
+				n.NeighborCount = routerNeighborCount(r, home, roleInAreas)
+			}
+		case strings.HasPrefix(id, "network:"):
+			if n2 := netByName[id]; n2 != nil {
+				n.NeighborCount = networkNeighborCount(n2, roleInAreas)
+			}
+		}
+		out = append(out, n)
+	}
+	return out
 }
 
 func getVisNetwork(net *network, networks map[string]visNetwork, home map[*router]*area, roleInAreas map[*routerIntf][]*area, areaCount map[*area]int) {

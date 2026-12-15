@@ -227,7 +227,12 @@ area:a = {
       "border": ["interface:asavpn.dmz"],
       "networks": ["network:dmz"],
       "routers": null,
-      "neighbors": ["router:asavpn"]
+      "neighbors": [
+        {
+          "id": "router:asavpn",
+          "neighbor_count": 2
+        }
+      ]
     }
   },
   "network": {
@@ -302,7 +307,10 @@ area:a2 = {
       ],
       "id": "area:a1",
       "neighbors": [
-        "router:r1"
+        {
+          "id": "router:r1",
+          "neighbor_count": 4
+        }
       ],
       "networks": [
         "network:n1"
@@ -316,7 +324,10 @@ area:a2 = {
       ],
       "id": "area:a2",
       "neighbors": [
-        "router:r1"
+        {
+          "id": "router:r1",
+          "neighbor_count": 4
+        }
       ],
       "networks": [
         "network:n2"
@@ -821,8 +832,14 @@ area:c = {
         "interface:r1.n1"
       ],
       "neighbors": [
-        "network:n1",
-        "router:r3"
+        {
+          "id": "network:n1",
+          "neighbor_count": 5
+        },
+        {
+          "id": "router:r3",
+          "neighbor_count": 3
+        }
       ],
       "networks": [
         "network:n2",
@@ -856,7 +873,10 @@ area:c = {
         "interface:r1.n1"
       ],
       "neighbors": [
-        "network:n1"
+        {
+          "id": "network:n1",
+          "neighbor_count": 5
+        }
       ],
       "networks": [
         "network:n4"
@@ -874,7 +894,10 @@ area:c = {
         "interface:r5.n1"
       ],
       "neighbors": [
-        "network:n1"
+        {
+          "id": "network:n1",
+          "neighbor_count": 5
+        }
       ],
       "networks": [
         "network:n5",
@@ -1131,8 +1154,14 @@ area:b = {
         "interface:r1.n2"
       ],
       "neighbors": [
-        "area:b",
-        "network:n2"
+        {
+          "id": "area:b",
+          "neighbor_count": 2
+        },
+        {
+          "id": "network:n2",
+          "neighbor_count": 3
+        }
       ],
       "networks": [
         "network:n1"
@@ -1148,8 +1177,14 @@ area:b = {
       ],
       "id": "area:b",
       "neighbors": [
-        "area:a",
-        "router:r1"
+        {
+          "id": "area:a",
+          "neighbor_count": 2
+        },
+        {
+          "id": "router:r1",
+          "neighbor_count": 3
+        }
       ],
       "networks": [
         "network:n2",
@@ -1311,7 +1346,10 @@ area:small = {
       "id": "area:small",
       "in_area": "area:large",
       "neighbors": [
-        "router:r2"
+        {
+          "id": "router:r2",
+          "neighbor_count": 3
+        }
       ],
       "networks": [
         "network:n3",
@@ -1494,8 +1532,14 @@ area:a = {
         "interface:r1.n1"
       ],
       "neighbors": [
-        "network:n1",
-        "router:r3"
+        {
+          "id": "network:n1",
+          "neighbor_count": 3
+        },
+        {
+          "id": "router:r3",
+          "neighbor_count": 3
+        }
       ],
       "networks": [
         "network:n2",
@@ -1517,7 +1561,10 @@ area:a = {
         "interface:r1.n1"
       ],
       "neighbors": [
-        "network:n1"
+        {
+          "id": "network:n1",
+          "neighbor_count": 3
+        }
       ],
       "networks": [
         "network:n4"
@@ -1701,7 +1748,10 @@ area:b = {
       ],
       "id": "area:a",
       "neighbors": [
-        "router:r1"
+        {
+          "id": "router:r1",
+          "neighbor_count": 3
+        }
       ],
       "networks": [
         "network:n1"
@@ -1715,7 +1765,10 @@ area:b = {
       ],
       "id": "area:b",
       "neighbors": [
-        "router:r2"
+        {
+          "id": "router:r2",
+          "neighbor_count": 3
+        }
       ],
       "networks": [
         "network:n3"
@@ -1854,8 +1907,14 @@ area:b = {
       ],
       "id": "area:a",
       "neighbors": [
-        "router:r1",
-        "router:r3"
+        {
+          "id": "router:r1",
+          "neighbor_count": 4
+        },
+        {
+          "id": "router:r3",
+          "neighbor_count": 3
+        }
       ],
       "networks": [
         "network:n1",
@@ -1872,7 +1931,10 @@ area:b = {
       ],
       "id": "area:b",
       "neighbors": [
-        "router:r1"
+        {
+          "id": "router:r1",
+          "neighbor_count": 4
+        }
       ],
       "networks": [
         "network:n2"
