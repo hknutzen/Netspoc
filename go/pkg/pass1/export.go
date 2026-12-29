@@ -35,7 +35,9 @@ func (c *spoc) writeJson(path string, data any) {
 		c.abort("Can't %v", err)
 	}
 	defer fd.Close()
-	json.MarshalWrite(fd, data, jsontext.EscapeForHTML(false))
+	json.MarshalWrite(fd, data,
+		json.Deterministic(true),
+		jsontext.EscapeForHTML(false))
 	fmt.Fprintln(fd)
 }
 
