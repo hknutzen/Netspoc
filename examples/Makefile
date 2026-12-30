@@ -8,3 +8,4 @@ all:	$(codedirs)
 
 $(codedirs): %.code: % ../bin/netspoc
 	../bin/netspoc -q $< $@
+	rm $@/*.config $@/*.rules

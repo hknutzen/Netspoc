@@ -1,1 +1,0 @@
-{"model":"ASA","acls":[{"name":"inside_in","rules":[{"src":["10.1.11.0/24"],"dst":["10.99.1.1/32"],"prt":["tcp 22"]},{"src":["10.1.11.0/24"],"dst":["10.99.2.1/32"],"prt":["tcp 22"]},{"src":["10.1.11.0/24"],"dst":["10.99.3.1/32"],"prt":["tcp 22"]}],"intf_rules":[],"add_deny":true},{"name":"outside_in","rules":[],"intf_rules":[],"add_deny":true}],"do_objectgroup":true}

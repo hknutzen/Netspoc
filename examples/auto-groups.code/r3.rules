@@ -1,1 +1,0 @@
-{"model":"IOS","acls":[{"name":"serial0_in","rules":[],"intf_rules":[{"src":["10.1.11.0/24"],"dst":["10.99.3.1/32"],"prt":["tcp 22"]}],"need_protect":["10.99.3.1/32","10.20.3.1/32"],"add_deny":true},{"name":"eth0_in","rules":[],"intf_rules":[],"need_protect":["10.99.3.1/32","10.20.3.1/32"],"add_deny":true}]}
