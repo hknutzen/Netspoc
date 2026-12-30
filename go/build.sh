@@ -39,6 +39,9 @@ for d in $dir/pkg/*; do
     )
 done
 
+# Generate code files for examples
+make --silent --directory=$dir/../examples
+
 # Generate IPv6 tests
 make --silent --directory=testdata/ipv6
 
