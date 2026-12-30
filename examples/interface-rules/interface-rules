@@ -8,7 +8,7 @@
 # interfaces of managed routers.
 
 protocol:http = tcp 80;
-protocol:telnet = tcp 23;
+protocol:ssh = tcp 22;
 protocol:TCP_All = tcp;
 
 service:admin_outdside = {
@@ -49,5 +49,5 @@ service:traffic_north = {
 # (D)
  permit src = user;
         dst = interface:paris.north;
-        prt = protocol:telnet;
+        prt = protocol:ssh;
 }

@@ -1,0 +1,39 @@
+! [ Routing ]
+ip route 10.3.3.0 255.255.255.0 10.2.2.2
+! [ ACL ]
+ip access-list extended fastethernet0/0_in
+ permit ip any host 10.2.2.10
+ permit tcp host 10.1.1.4 10.3.3.0 0.0.0.255 eq 80
+ deny ip any any
+
+ip access-list extended fastethernet0/1_in
+ permit ip any host 10.2.2.10
+ deny ip any any
+
+ip access-list extended fastethernet0/2_in
+ deny ip any host 10.1.1.2
+ deny ip any host 10.1.2.1
+ deny ip any host 10.2.2.1
+ deny ip any host 10.10.1.1
+ permit ip host 10.2.2.10 any
+ permit tcp 10.3.3.0 0.0.0.255 host 10.1.1.4 established
+ deny ip any any
+
+ip access-list extended Serial0_in
+ permit ip any host 10.2.2.10
+ deny ip any any
+
+interface fastethernet0/0
+ ip address 10.1.1.2 255.255.255.0
+ ip access-group fastethernet0/0_in in
+interface fastethernet0/1
+ ip address 10.1.2.1 255.255.255.0
+ ip access-group fastethernet0/1_in in
+interface fastethernet0/2
+ ip address 10.2.2.1 255.255.255.0
+ ip access-group fastethernet0/2_in in
+interface Serial0
+ ip address 10.10.1.1 255.255.255.0
+ ip access-group Serial0_in in
+
+

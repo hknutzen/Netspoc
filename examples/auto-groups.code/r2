@@ -1,0 +1,20 @@
+! [ Routing ]
+ip route 10.1.11.0 255.255.255.0 10.99.2.2
+! [ ACL ]
+ip access-list extended serial0_in
+ permit tcp 10.1.11.0 0.0.0.255 host 10.99.2.1 eq 22
+ deny ip any any
+
+ip access-list extended eth0_in
+ deny ip any any
+
+interface serial0
+ ip address 10.99.2.1 255.255.255.0
+ ip inspect X in
+ ip access-group serial0_in in
+interface eth0
+ ip address 10.20.2.1 255.255.255.0
+ ip inspect X in
+ ip access-group eth0_in in
+
+

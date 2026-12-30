@@ -48,7 +48,7 @@ any:south = {link = network:south;}
 
 router:cairo = {
  managed;
- model = PIX;
+ model = ASA;
  interface:south = {ip = 10.3.3.254; hardware = level50;}
  interface:egypt = { ip = 10.4.4.2; hardware = inside;}
  interface:sahara = { ip = 10.5.5.1; hardware = outside;}

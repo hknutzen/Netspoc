@@ -1,0 +1,24 @@
+! [ Routing ]
+ip route 10.1.1.0 255.255.255.0 10.1.2.1
+ip route 10.1.255.0 255.255.255.0 20.1.3.3
+! [ ACL ]
+ip access-list extended Fastethernet0/0_in
+ permit udp 10.1.2.0 0.0.0.255 host 224.0.0.2 eq 1985
+ deny ip any host 10.1.3.1
+ permit icmp host 10.1.1.10 10.1.3.0 0.0.0.255 8
+ permit icmp host 10.1.1.10 10.1.255.0 0.0.0.255 8
+ deny ip any any
+
+ip access-list extended Fastethernet0/1_in
+ deny ip any any
+
+interface Fastethernet0/0
+ ip address 10.1.2.2 255.255.255.0
+ ip inspect X in
+ ip access-group Fastethernet0/0_in in
+interface Fastethernet0/1
+ ip address 20.1.3.1 255.255.255.0
+ ip inspect X in
+ ip access-group Fastethernet0/1_in in
+
+

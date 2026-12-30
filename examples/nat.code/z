@@ -1,0 +1,15 @@
+! [ ACL ]
+! inside_in
+access-list inside_in extended permit icmp host 10.1.9.10 10.1.1.0 255.255.255.0 8
+access-list inside_in extended deny ip any4 any4
+access-group inside_in in interface inside
+
+! DMZ50_in
+access-list DMZ50_in extended deny ip any4 any4
+access-group DMZ50_in in interface DMZ50
+
+! outside_in
+access-list outside_in extended deny ip any4 any4
+access-group outside_in in interface outside
+
+

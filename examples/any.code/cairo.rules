@@ -1,0 +1,1 @@
+{"model":"ASA","acls":[{"name":"level50_in","rules":[],"intf_rules":[],"add_deny":true},{"name":"inside_in","rules":[],"intf_rules":[],"add_deny":true},{"name":"outside_in","rules":[],"intf_rules":[],"add_deny":true}],"do_objectgroup":true}

@@ -1,0 +1,56 @@
+! [ Routing ]
+ip route 10.1.11.0 255.255.255.0 10.10.1.6
+ip route 10.20.1.0 255.255.255.0 10.10.1.5
+! [ ACL ]
+ip access-list extended Serial0_in
+ permit icmp any host 172.17.1.1 8
+ permit icmp any host 172.17.1.1 0
+ permit icmp any host 172.17.1.5 8
+ permit icmp any host 172.17.1.5 0
+ permit 89 172.17.1.0 0.0.0.3 host 224.0.0.5
+ permit 89 172.17.1.0 0.0.0.3 host 224.0.0.6
+ permit 89 172.17.1.0 0.0.0.3 172.17.1.0 0.0.0.3
+ permit tcp host 125.1.2.33 10.20.1.10 0.0.0.1 eq 80
+ permit tcp host 125.1.2.33 10.20.1.12 0.0.0.3 eq 80
+ permit tcp host 125.1.2.33 10.20.1.16 0.0.0.3 eq 80
+ permit ip 172.17.1.0 0.0.0.7 10.1.11.0 0.0.0.255
+ deny ip any any
+
+ip access-list extended Serial1_in
+ permit icmp any host 172.17.1.1 8
+ permit icmp any host 172.17.1.1 0
+ permit icmp any host 172.17.1.5 8
+ permit icmp any host 172.17.1.5 0
+ permit 89 172.17.1.4 0.0.0.3 host 224.0.0.5
+ permit 89 172.17.1.4 0.0.0.3 host 224.0.0.6
+ permit 89 172.17.1.4 0.0.0.3 172.17.1.4 0.0.0.3
+ permit tcp host 125.1.2.33 10.20.1.10 0.0.0.1 eq 80
+ permit tcp host 125.1.2.33 10.20.1.12 0.0.0.3 eq 80
+ permit tcp host 125.1.2.33 10.20.1.16 0.0.0.3 eq 80
+ permit ip 172.17.1.0 0.0.0.7 10.1.11.0 0.0.0.255
+ deny ip any any
+
+ip access-list extended FastEthernet0_in
+ permit tcp host 10.1.11.111 host 10.10.1.4 eq 22
+ permit icmp any host 10.10.1.4 8
+ permit icmp any host 10.10.1.4 0
+ permit udp host 10.1.11.20 eq 514 host 10.10.1.4
+ deny ip any host 172.17.1.1
+ deny ip any host 172.17.1.5
+ permit ip 10.1.11.0 0.0.0.255 172.17.1.0 0.0.0.7
+ deny ip any any
+
+interface Serial0
+ ip address 172.17.1.1 255.255.255.252
+ ip inspect X in
+ ip access-group Serial0_in in
+interface Serial1
+ ip address 172.17.1.5 255.255.255.252
+ ip inspect X in
+ ip access-group Serial1_in in
+interface FastEthernet0
+ ip address 10.10.1.4 255.255.255.0
+ ip inspect X in
+ ip access-group FastEthernet0_in in
+
+

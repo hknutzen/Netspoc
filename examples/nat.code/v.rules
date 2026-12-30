@@ -1,0 +1,1 @@
+{"model":"ASA","acls":[{"name":"inside_in","rules":[{"src":["10.1.1.10/32"],"dst":["125.1.2.0/24"],"prt":["icmp 8"]}],"intf_rules":[],"add_deny":true},{"name":"outside_in","rules":[],"intf_rules":[],"add_deny":true}],"do_objectgroup":true}

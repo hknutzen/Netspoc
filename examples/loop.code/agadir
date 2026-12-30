@@ -1,0 +1,19 @@
+! [ ACL ]
+ip access-list extended Ethernet0_in
+ permit tcp host 10.1.1.4 host 10.5.5.2 eq 80
+ deny ip any any
+
+ip access-list extended Ethernet1_in
+ permit tcp host 10.1.1.4 host 10.10.1.2 eq 80
+ deny ip any any
+
+interface Ethernet0
+ ip address 10.5.5.2 255.255.255.0
+ ip inspect X in
+ ip access-group Ethernet0_in in
+interface Ethernet1
+ ip address 10.10.1.2 255.255.255.0
+ ip inspect X in
+ ip access-group Ethernet1_in in
+
+

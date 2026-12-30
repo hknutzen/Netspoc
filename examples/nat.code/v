@@ -1,0 +1,13 @@
+! [ Routing ]
+route inside 10.1.1.0 255.255.255.0 10.1.2.1
+! [ ACL ]
+! inside_in
+access-list inside_in extended permit icmp host 10.1.1.10 125.1.2.0 255.255.255.0 8
+access-list inside_in extended deny ip any4 any4
+access-group inside_in in interface inside
+
+! outside_in
+access-list outside_in extended deny ip any4 any4
+access-group outside_in in interface outside
+
+

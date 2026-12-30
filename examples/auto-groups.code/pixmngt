@@ -1,0 +1,17 @@
+! [ Routing ]
+route outside 0.0.0.0 0.0.0.0 10.99.0.2
+! [ ACL ]
+! inside_in
+object-group network g0
+ network-object host 10.99.1.1
+ network-object host 10.99.2.1
+ network-object host 10.99.3.1
+access-list inside_in extended permit tcp 10.1.11.0 255.255.255.0 object-group g0 eq 22
+access-list inside_in extended deny ip any4 any4
+access-group inside_in in interface inside
+
+! outside_in
+access-list outside_in extended deny ip any4 any4
+access-group outside_in in interface outside
+
+

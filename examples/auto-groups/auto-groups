@@ -1,7 +1,7 @@
 network:mngt = { ip = 10.1.11.0/24; }
 
-router:pixmngt = { 
- model = PIX;
+router:asamngt = {
+ model = ASA;
  managed;
  interface:mngt = { ip = 10.1.11.1; hardware = inside; }
  interface:trans = { ip = 10.99.0.1; hardware = outside; }
@@ -45,14 +45,14 @@ network:c1 = { ip = 10.20.1.0/24; }
 network:c2 = { ip = 10.20.2.0/24; }
 network:c3 = { ip = 10.20.3.0/24; }
 
-protocol:telnet = tcp 23;
+protocol:ssh = tcp 22;
 
 # This group contains
 # routers r1, r2, r3, backbone.
-# It will automatically grow, if further routers 
+# It will automatically grow, if further routers
 # are attached to the WAN side of router:backbone.
 group:customer-router =
- interface:[managed & 
+ interface:[managed &
   interface:[
    # take all networks attached to router:backbone
    # but without network:trans
@@ -62,5 +62,5 @@ group:customer-router =
 
 service:admin = {
  user = network:mngt;
- permit src=user; dst=group:customer-router; prt=protocol:telnet;
+ permit src=user; dst=group:customer-router; prt=protocol:ssh;
 }

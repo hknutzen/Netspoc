@@ -1,0 +1,20 @@
+! [ ACL ]
+ip access-list extended eth0_in
+ deny ip any host 10.2.2.2
+ permit tcp 10.1.1.0 0.0.0.255 10.2.2.0 0.0.0.255 eq 80
+ permit tcp 10.1.1.0 0.0.0.255 10.2.2.0 0.0.0.255 established
+ deny ip any any
+
+ip access-list extended eth1_in
+ deny ip any host 10.1.1.1
+ permit tcp 10.2.2.0 0.0.0.255 10.1.1.0 0.0.0.255
+ deny ip any any
+
+interface eth0
+ ip address 10.1.1.1 255.255.255.0
+ ip access-group eth0_in in
+interface eth1
+ ip address 10.2.2.2 255.255.255.0
+ ip access-group eth1_in in
+
+

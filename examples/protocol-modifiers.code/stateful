@@ -1,0 +1,27 @@
+! [ Routing ]
+ip route 10.1.1.0 255.255.255.0 10.2.2.1
+ip route 10.3.3.0 255.255.255.0 serial0
+! [ ACL ]
+ip access-list extended eth0_in
+ permit tcp 10.1.1.0 0.0.0.255 host 10.3.3.3 eq 21
+ permit udp 10.1.1.0 0.0.0.255 host 10.3.3.3 eq 69
+ permit icmp 10.1.1.0 0.0.0.255 10.3.3.0 0.0.0.255 8
+ permit icmp 10.1.1.0 0.0.0.255 10.3.3.0 0.0.0.255 0
+ deny ip any any
+
+ip access-list extended serial0_in
+ permit icmp 10.3.3.0 0.0.0.255 10.1.1.0 0.0.0.255 0
+ permit icmp 10.3.3.0 0.0.0.255 10.1.1.0 0.0.0.255 8
+ deny ip any any
+
+interface eth0
+ ip address 10.2.2.2 255.255.255.0
+ ip address 10.2.2.99 255.255.255.0 secondary
+ ip inspect X in
+ ip access-group eth0_in in
+interface serial0
+ ip unnumbered X
+ ip inspect X in
+ ip access-group serial0_in in
+
+

@@ -16,18 +16,18 @@ router:big1 = {
   virtual = { ip = 10.1.1.1; type = VRRP; }
   hardware = eth0;
  }
- interface:service_lan = { 
+ interface:service_lan = {
   ip = 10.10.1.2;
   virtual = { ip = 10.10.1.1; type = VRRP; }
-  hardware = eth1; 
+  hardware = eth1;
  }
-} 
+}
 
-pathrestriction:big_customer = 
+pathrestriction:big_customer =
  interface:big1.big_customer.virtual,
  interface:big2.big_customer.virtual;
 
-pathrestriction:big_customer2 = 
+pathrestriction:big_customer2 =
  interface:big1.service_lan.virtual,
  interface:big2.service_lan.virtual;
 
@@ -45,7 +45,7 @@ router:big2 = {
   virtual = { ip = 10.10.1.1; type = VRRP; }
   hardware = eth1;
  }
-} 
+}
 
 network:small_customer = {
  ip = 125.1.2.0/24;
@@ -81,11 +81,11 @@ router:small = {
  interface:service_lan = {
   ip = 10.10.1.4;
   # NAT defintion nat:small is applied here and effective at all
-  # networks behind this interface. 
-  bind_nat = small;
+  # networks behind this interface.
+  nat_out = small;
   hardware = FastEthernet0;
  }
-} 
+}
 
 network:service_lan = { ip = 10.10.1.0/24; }
 
@@ -97,32 +97,32 @@ router:protect_web = {
 }
 
 network:web_servers = {
- ip = 10.20.1.0/24; 
+ ip = 10.20.1.0/24;
  host:extranet = { range = 10.20.1.10-10.20.1.19; }
 }
 
 router:mngt = {
  managed;
- model = PIX;
+ model = ASA;
  interface:service_lan = { ip = 10.10.1.6; hardware = outside; }
  interface:management = { ip = 10.1.11.1; hardware = inside; }
 }
 
 network:management = {
- ip = 10.1.11.0/24; 
+ ip = 10.1.11.0/24;
  host:netspoc = { ip = 10.1.11.111; }
  host:logger =  { ip = 10.1.11.20; }
 }
 
-area:all = { 
+area:all = {
  anchor = network:service_lan;
  router_attributes = {
-  policy_distribution_point = host:netspoc; 
+  policy_distribution_point = host:netspoc;
  }
 }
 
 protocol:http = tcp 80;
-protocol:telnet = tcp 23;
+protocol:ssh = tcp 22;
 protocol:syslog = udp 514;
 protocol:ping = icmp 8;
 protocol:pong = icmp 0;
@@ -139,20 +139,20 @@ service:extranet = {
 }
 
 service:management = {
- description = Management services: telnet and syslog
+ description = Management services: ssh and syslog
  overlaps = service:ping_local;
- user = interface:big1.[auto], 
+ user = interface:big1.[auto],
 	interface:big1.service_lan.virtual,
-        interface:big2.[auto], 
+        interface:big2.[auto],
 	interface:big2.service_lan.virtual,
-	interface:small.[auto], 
-	interface:protect_web.[auto], 
+	interface:small.[auto],
+	interface:protect_web.[auto],
 	interface:mngt.[auto],
 	interface:small_extern.[auto],	# both interfaces
 	;
  permit src = host:netspoc;
 	dst = user;
-	prt = protocol:telnet, protocol:ping,;
+	prt = protocol:ssh, protocol:ping,;
  permit src = user;
 	dst = host:netspoc;
 	prt = protocol:pong;
@@ -169,4 +169,3 @@ service:ping_local = {
 	dst = user;
 	prt = protocol:ping, protocol:pong;
 }
-

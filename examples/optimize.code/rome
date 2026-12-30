@@ -1,0 +1,41 @@
+# [ Routing ]
+ip route add 10.1.1.0/24 via 10.2.2.1
+# [ PREFIX ]
+#!/sbin/iptables-restore <<EOF
+*raw
+:PREROUTING ACCEPT
+:OUTPUT ACCEPT
+-A PREROUTING -i lo -j NOTRACK
+-A OUTPUT -o lo -j NOTRACK
+COMMIT
+*filter
+:INPUT DROP
+:FORWARD DROP
+:OUTPUT ACCEPT
+-A INPUT -j ACCEPT -m state --state ESTABLISHED,RELATED
+-A FORWARD -j ACCEPT -m state --state ESTABLISHED,RELATED
+-A INPUT -j ACCEPT -i lo
+:droplog -
+-A droplog -j LOG --log-level debug
+-A droplog -j DROP
+
+# [ ACL ]
+:eth1_self -
+-A INPUT -j eth1_self -i eth1
+
+:eth1_eth0 -
+-A eth1_eth0 -j ACCEPT -d 10.3.3.0/24 -p tcp --dport 80
+-A FORWARD -j eth1_eth0 -i eth1 -o eth0
+
+:eth0_self -
+-A INPUT -j eth0_self -i eth0
+
+:eth0_eth1 -
+-A FORWARD -j eth0_eth1 -i eth0 -o eth1
+
+# [ SUFFIX ]
+-A INPUT -j droplog
+-A FORWARD -j droplog
+COMMIT
+EOF
+

@@ -1,0 +1,22 @@
+! [ Routing ]
+route outside 172.17.1.0 255.255.255.248 10.10.1.4
+! [ ACL ]
+! outside_in
+object-group network g0
+ network-object host 10.10.1.1
+ network-object 10.10.1.2 255.255.255.254
+ network-object 10.10.1.4 255.255.255.254
+ network-object host 172.17.1.2
+ network-object host 172.17.1.6
+access-list outside_in extended permit icmp object-group g0 host 10.1.11.111 0
+access-list outside_in extended permit udp object-group g0 host 10.1.11.20 eq 514
+access-list outside_in extended deny ip any4 any4
+access-group outside_in in interface outside
+
+! inside_in
+access-list inside_in extended permit tcp host 10.1.11.111 object-group g0 eq 22
+access-list inside_in extended permit icmp host 10.1.11.111 object-group g0 8
+access-list inside_in extended deny ip any4 any4
+access-group inside_in in interface inside
+
+

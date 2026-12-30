@@ -1,0 +1,14 @@
+! [ ACL ]
+! level50_in
+access-list level50_in extended deny ip any4 any4
+access-group level50_in in interface level50
+
+! inside_in
+access-list inside_in extended deny ip any4 any4
+access-group inside_in in interface inside
+
+! outside_in
+access-list outside_in extended deny ip any4 any4
+access-group outside_in in interface outside
+
+
